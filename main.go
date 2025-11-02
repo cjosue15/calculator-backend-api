@@ -3,7 +3,11 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"os"
+
+	"github.com/rs/cors"
 )
 
 type Data struct {
@@ -252,15 +256,22 @@ func handleSum(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+
+	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+
 	http.HandleFunc("POST /add", handleAdd)
 	http.HandleFunc("POST /substract", handleSubsctract)
 	http.HandleFunc("POST /multiply", handleMultiply)
 	http.HandleFunc("POST /divide", handleDivide)
 	http.HandleFunc("POST /sum", handleSum)
 
-	err := http.ListenAndServe(":8080", nil)
+	handler := cors.AllowAll().Handler(http.DefaultServeMux)
+
+	err := http.ListenAndServe(":8080", handler)
 
 	if err != nil {
 		fmt.Println("Server failed to start:", err)
 	}
+
+	logger.Info("Server started on port 8080")
 }
